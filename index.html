@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    
+    <meta name="theme-color" content="#050505">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="mobile-web-app-capable" content="yes">
+    <link rel="manifest" href='data:application/manifest+json;charset=utf-8,{"name":"RANKFIT","short_name":"RANKFIT","display":"standalone","background_color":"#050505","theme_color":"#ccff00"}'>
+
+    <title>RANKFIT - V1.0.9 EARLY ACCESS</title>
+    <style>
+        /* --- ESTÉTICA CYBERPUNK --- */
+        :root {
+            --neon: #ccff00;
+            --cyan: #00f0ff;
+            --pink: #ff0055;
+            --gold: #ffd700;
+            --bg: #050505;
+            --card: #141414;
+            --text: #ffffff;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+        
+        body { background-color: var(--bg); color: var(--text); height: 100vh; display: flex; flex-direction: column; overflow: hidden; overscroll-behavior-y: none; /* MEJORA MÓVIL: Evita que la página se recargue al jalar hacia abajo */ }
+
+        /* VISTAS */
+        .view { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg); z-index: 10; display: flex; flex-direction: column; transition: transform 0.3s ease; }
+        .hidden { display: none !important; }
+        .scrollable { overflow-y: auto; flex: 1; padding: 20px; padding-bottom: 90px; }
+
+        /* LOGIN */
+        .center-screen { justify-content: center; align-items: center; padding: 30px; text-align: center; }
+        .logo { font-size: 3.5rem; font-weight: 900; font-style: italic; color: var(--neon); text-shadow: 0 0 15px rgba(204, 255, 0, 0.3); margin-bottom: 10px; }
+        
+        .input-group { width: 100%; margin-bottom: 15px; text-align: left; }
+        .input-group label { color: #888; font-size: 0.8rem; margin-left: 5px; }
+        input { background: #222; border: 2px solid #333; color: white; padding: 15px; border-radius: 12px; width: 100%; font-size: 1rem; outline: none; margin-top: 5px; }
+        input:focus { border-color: var(--cyan); }
+        
+        .btn { background: linear-gradient(135deg, var(--neon), #99cc00); color: black; border: none; padding: 16px; border-radius: 50px; font-weight: 900; font-size: 1rem; width: 100%; text-transform: uppercase; cursor: pointer; box-shadow: 0 5px 15px rgba(204, 255, 0, 0.2); transition: 0.2s; margin-top: 10px; }
+        .btn:active { transform: scale(0.98); }
+        .btn-outline { background: transparent; border: 2px solid var(--neon); color: var(--neon); }
+        .btn-small { padding: 8px 16px; font-size: 0.8rem; width: auto; border-radius: 20px; }
+        .btn-danger { background: #333; color: #ff4444; border: 1px solid #ff4444; margin-top: 20px; font-size: 0.8rem; box-shadow: none; }
+        .btn-back { background: #333; color: white; margin-bottom: 15px; width: auto; padding: 8px 20px; font-size: 0.9rem; display: inline-block; border-radius: 20px; cursor: pointer; border: 1px solid #444; }
+        .btn-info { background: #333; color: var(--cyan); border: 1px solid var(--cyan); width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; margin-left: 10px; padding: 0; flex-shrink: 0; }
+
+        /* HEADER */
+        header { padding: 15px 20px; background: rgba(10,10,10,0.95); border-bottom: 1px solid #222; display: flex; justify-content: space-between; align-items: center; z-index: 50; }
+        .plan-badge-btn { background: #222; border: 1px solid #444; color: var(--neon); padding: 5px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: bold; display: flex; align-items: center; gap: 5px; cursor: pointer; }
+        .avatar { width: 40px; height: 40px; border-radius: 50%; background: #222; border: 2px solid var(--neon); color: var(--neon); display: flex; align-items: center; justify-content: center; font-weight: bold; cursor: pointer; transition: transform 0.2s; }
+        .avatar:active { transform: scale(0.9); }
+
+        /* CARDS */
+        .level-card { background: #222; padding: 20px; border-radius: 15px; margin-bottom: 15px; border: 1px solid #333; cursor: pointer; text-align: left; transition: 0.2s; display: flex; align-items: center; gap: 15px; }
+        .level-card:hover { border-color: var(--cyan); transform: translateX(5px); }
+        .lvl-icon { font-size: 2rem; }
+
+        .card { background: var(--card); border-radius: 15px; padding: 15px; margin-bottom: 15px; border: 1px solid #222; position: relative; overflow: hidden; }
+        .card-plan { display: flex; align-items: center; gap: 15px; cursor: pointer; }
+        .card-img { width: 100%; height: 120px; object-fit: cover; border-radius: 10px; margin-bottom: 10px; opacity: 0.8; }
+
+        /* RUTINAS */
+        .routine-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+        .routine-card { background: #1a1a1a; padding: 20px; border-radius: 15px; text-align: left; border: 1px solid #333; cursor: pointer; transition: 0.2s; display: flex; align-items: center; justify-content: space-between; }
+        .routine-card:hover { border-color: var(--cyan); background: #222; }
+        .r-info h4 { color: white; margin-bottom: 5px; font-size: 1.1rem; }
+        .r-info span { font-size: 0.8rem; color: #888; }
+        .r-xp { color: var(--neon); font-weight: bold; font-size: 0.9rem; background: rgba(204, 255, 0, 0.1); padding: 5px 10px; border-radius: 10px; }
+
+        /* EJERCICIOS Y COMIDAS */
+        .ex-item { display: flex; flex-direction: column; background: #1a1a1a; padding: 0; margin-bottom: 15px; border-radius: 12px; border: 1px solid #333; overflow: hidden; }
+        
+        .ex-img-container { width: 100%; height: 150px; background: #000; position: relative; cursor: zoom-in; }
+        .ex-img { width: 100%; height: 100%; object-fit: cover; opacity: 0.8; transition: opacity 0.3s; }
+        .ex-img-container:hover .ex-img { opacity: 1; }
+        .zoom-icon { position: absolute; bottom: 10px; right: 10px; background: rgba(0,0,0,0.7); color: white; padding: 5px 8px; border-radius: 5px; font-size: 0.8rem; pointer-events: none; }
+
+        .ex-content { padding: 15px; }
+        .ex-item.completed { opacity: 0.5; filter: grayscale(1); border-color: var(--neon); }
+        .ex-header { display: flex; justify-content: space-between; align-items: center; }
+        .ex-name { font-weight: bold; font-size: 1rem; color: white; }
+        
+        .toggle-box { background: #111; padding: 15px; margin-top: 10px; border-radius: 8px; font-size: 0.9rem; color: #ccc; display: none; border-top: 1px solid #333; line-height: 1.6; }
+        .toggle-box.show { display: block; animation: fadeIn 0.3s; }
+        .instruction-step { margin-bottom: 8px; display: block; }
+        .instruction-step::before { content: "• "; color: var(--cyan); }
+        
+        .diff-badge { font-size: 0.7rem; padding: 2px 8px; border-radius: 4px; background: #333; color: #aaa; margin-left: 5px; }
+        .diff-Novato { color: #55ff55; border: 1px solid #55ff55; }
+        .diff-Intermedio { color: #ffff55; border: 1px solid #ffff55; }
+        .diff-Experto { color: #ff5555; border: 1px solid #ff5555; }
+
+        /* OVERLAYS & MODALS */
+        .plan-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); z-index: 200; display: flex; flex-direction: column; justify-content: flex-end; animation: slideUp 0.3s ease; }
+        .plan-menu { background: #1a1a1a; border-radius: 20px 20px 0 0; padding: 30px 20px; border-top: 2px solid var(--neon); }
+
+        .image-viewer { 
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background: rgba(0,0,0,0.95); z-index: 3000; 
+            display: flex; justify-content: center; align-items: center; flex-direction: column;
+            opacity: 0; pointer-events: none; transition: 0.3s ease; 
+        }
+        .image-viewer.active { opacity: 1; pointer-events: all; }
+        .image-viewer img { max-width: 95%; max-height: 80%; border: 2px solid var(--neon); border-radius: 10px; box-shadow: 0 0 20px var(--neon); object-fit: contain; }
+        .image-viewer-close { margin-top: 20px; color: white; font-size: 1.2rem; background: #333; padding: 10px 20px; border-radius: 20px; border: 1px solid #555; }
+
+        /* NAVBAR & STATS */
+        .nav { position: fixed; bottom: 0; width: 100%; height: 75px; background: #000; border-top: 1px solid #222; display: flex; justify-content: space-around; align-items: center; z-index: 100; padding-bottom: 10px; }
+        .nav-item { background: none; border: none; color: #666; font-size: 0.7rem; display: flex; flex-direction: column; align-items: center; }
+        .nav-item.active { color: var(--neon); }
+        .nav-icon { font-size: 1.4rem; margin-bottom: 4px; }
+        .stats-row { display: flex; gap: 10px; margin-bottom: 20px; }
+        .stat-card { flex: 1; background: var(--card); padding: 15px; border-radius: 15px; text-align: center; border: 1px solid #222; }
+
+        /* SISTEMA DE TOAST, RACHA Y LOADER (PARA FIREBASE) */
+        .streak-badge { font-size: 0.9rem; color: var(--pink); font-weight: bold; background: rgba(255, 0, 85, 0.1); padding: 5px 10px; border-radius: 20px; border: 1px solid var(--pink); }
+        
+        #toast-container { position: fixed; top: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 10px; pointer-events: none; }
+        .toast { background: #222; color: white; border-left: 4px solid var(--neon); padding: 15px 20px; border-radius: 8px; box-shadow: 0 5px 15px rgba(0,0,0,0.5); animation: slideInRight 0.3s ease, fadeOut 0.3s ease 2.7s forwards; font-weight: bold; }
+        .toast.error { border-left-color: var(--pink); }
+        .toast.info { border-left-color: var(--cyan); }
+        
+        #global-loader { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 9999; display: flex; justify-content: center; align-items: center; flex-direction: column; }
+        .spinner { border: 4px solid rgba(255, 255, 255, 0.1); width: 50px; height: 50px; border-radius: 50%; border-left-color: var(--neon); animation: spin 1s linear infinite; margin-bottom: 15px; }
+
+        /* ANIMACIONES */
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+        @keyframes pop { 0% { opacity: 0; transform: scale(0.5); } 100% { opacity: 0; transform: scale(1); } }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        @keyframes slideInRight { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        @keyframes fadeOut { to { opacity: 0; transform: translateY(-10px); } }
+        .popup { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: var(--neon); color: black; padding: 20px 40px; border-radius: 50px; font-weight: 900; animation: pop 1.5s forwards; z-index: 999; pointer-events: none; }
+
+        /* --- OPTIMIZACIONES MÓVILES EXCLUSIVAS (V20) --- */
+        .scrollable { 
+            -webkit-overflow-scrolling: touch; /* Scroll fluido en iOS */
+            padding-bottom: calc(90px + env(safe-area-inset-bottom)); /* Soporte para Notch inferior */
+            overscroll-behavior-y: contain;
+        }
+        .nav {
+            padding-bottom: calc(10px + env(safe-area-inset-bottom)); /* Evita que los botones colisionen con la barra de home de iOS/Android */
+            height: auto;
+            min-height: 75px;
+        }
+        /* Prevenir selección accidental de texto al hacer taps rápidos */
+        body, .btn, .nav-item, .card, .level-card, .routine-card, header {
+            user-select: none; 
+            -webkit-user-select: none;
+        }
+        input {
+            user-select: auto; 
+            -webkit-user-select: auto;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="global-loader" class="hidden">
+        <div class="spinner"></div>
+        <div style="color:var(--neon); font-weight:bold; font-style:italic;">Sincronizando...</div>
+    </div>
+
+    <div id="toast-container"></div>
+
+    <div id="image-viewer-modal" class="image-viewer" onclick="App.closeImage()">
+        <img id="viewer-img" src="" alt="Ejercicio Full">
+        <div class="image-viewer-close">Toca para cerrar</div>
+    </div>
+
+    <div id="v-login" class="view center-screen">
+        <div class="logo">RANKFIT</div>
+        <p style="color:#888; margin-bottom: 20px;">V1.0.9 - EARLY ACCESS 📱</p>
+        
+        <div class="input-group">
+            <label>Correo Electrónico</label>
+            <input type="email" id="inp-email" placeholder="ejemplo@email.com" inputmode="email" autocomplete="email">
+        </div>
+        <div class="input-group">
+            <label>Contraseña</label>
+            <input type="password" id="inp-pass" placeholder="******">
+        </div>
+
+        <button class="btn" onclick="App.login()">INICIAR / REGISTRAR</button>
+        <button class="btn btn-danger" onclick="App.reset()">⚠️ REINICIAR APP</button>
+    </div>
+
+    <div id="v-plans" class="view scrollable hidden">
+        <h2 style="text-align: center; margin: 20px 0;">Elige tu Disciplina</h2>
+        <div id="plans-container"></div>
+    </div>
+
+    <div id="v-levels" class="view scrollable hidden">
+        <h2 style="text-align: center; margin: 20px 0;">Tu Nivel Actual</h2>
+        <div class="level-card" onclick="App.setLevel('beginner')">
+            <span class="lvl-icon">🌱</span>
+            <div><div style="font-weight:bold; color:white;">Principiante</div><div style="color:#888; font-size:0.8rem;">Introducción y técnica.</div></div>
+        </div>
+        <div class="level-card" onclick="App.setLevel('intermediate')">
+            <span class="lvl-icon">🔥</span>
+            <div><div style="font-weight:bold; color:white;">Intermedio</div><div style="color:#888; font-size:0.8rem;">Cargas moderadas.</div></div>
+        </div>
+        <div class="level-card" onclick="App.setLevel('expert')">
+            <span class="lvl-icon">💀</span>
+            <div><div style="font-weight:bold; color:white;">Experto</div><div style="color:#888; font-size:0.8rem;">Alta intensidad.</div></div>
+        </div>
+        <button class="btn btn-outline" onclick="App.changeView('v-levels', 'v-plans')">Volver a Planes</button>
+    </div>
+
+    <div id="v-app" class="view hidden">
+        <header>
+            <div class="header-left" style="display:flex; align-items:center; gap:10px;">
+                <div style="font-weight:900; color:var(--neon); font-style:italic;">RANKFIT</div>
+                <div class="plan-badge-btn" onclick="App.openPlanMenu()">
+                    <span id="current-plan-name">PLAN</span> <span style="font-size:0.6rem;">▼</span>
+                </div>
+            </div>
+            <div style="display:flex; gap:10px; align-items:center;">
+                <div id="ui-streak" class="streak-badge">🔥 0</div>
+                <div style="text-align:right; line-height:1.2;">
+                    <div id="ui-name" style="font-weight:bold; color:white;">User</div>
+                    <div id="ui-level-badge" style="font-size:0.65rem; color:#888; text-transform:uppercase;">Nivel</div>
+                </div>
+                <div id="ui-avatar" class="avatar" onclick="App.openProfileMenu()">U</div>
+            </div>
+        </header>
+
+        <div id="content-area" class="scrollable">
+            <div class="stats-row">
+                <div class="stat-card"><div id="ui-level" style="font-size:1.5rem; font-weight:bold;">1</div><div style="font-size:0.7rem; color:#888;">NIVEL</div></div>
+                <div class="stat-card"><div id="ui-xp" style="font-size:1.5rem; font-weight:bold; color:var(--neon);">0</div><div style="font-size:0.7rem; color:#888;">XP</div></div>
+            </div>
+
+            <div id="sec-workout"><div id="workout-content"></div></div>
+            
+            <div id="sec-diet" class="hidden">
+                <h3 style="margin-bottom:15px; color:white;">🥗 Plan Nutricional</h3>
+                <div id="list-diet"></div>
+                
+                <div class="card" style="border-color:var(--gold); background: linear-gradient(135deg, #1a1a1a, #000);">
+                    <div style="color:var(--gold); font-weight:bold; font-size:0.8rem; margin-bottom:5px;">👨‍🍳 SUGERENCIA DEL CHEF</div>
+                    <div style="font-weight:bold; font-size:1.1rem; color:white;">Tostadas de Aguacate y Huevo Poché</div>
+                    <div style="color:#aaa; font-size:0.9rem; margin-bottom:10px;">Intermedio • Multidisciplina</div>
+                    <button class="btn btn-small" style="background:var(--gold); color:black;" onclick="App.toggleBox('chef-recipe')">Ver Receta</button>
+                    <div id="chef-recipe" class="toggle-box" style="border-color:var(--gold);">
+                        1. Tuesta 2 rebanadas de pan integral.<br>
+                        2. Machaca ½ aguacate con sal y pimienta sobre ellas.<br>
+                        3. Hierve agua con chorrito de vinagre. Crea remolino y deja caer el huevo con cuidado. Cocina por 3 minutos.<br>
+                        4. Coloca el huevo sobre el aguacate.
+                    </div>
+                </div>
+            </div>
+
+            <div id="sec-rank" class="hidden">
+                <h3 style="margin-bottom:15px; color:white;">🏆 Ranking Global</h3>
+                <div id="list-rank"></div>
+            </div>
+        </div>
+
+        <nav class="nav">
+            <button class="nav-item active" onclick="App.nav('workout', this)"><span class="nav-icon">💪</span>Entreno</button>
+            <button class="nav-item" onclick="App.nav('diet', this)"><span class="nav-icon">🍎</span>Dieta</button>
+            <button class="nav-item" onclick="App.nav('rank', this)"><span class="nav-icon">🏆</span>Ranks</button>
+        </nav>
+    </div>
+
+    <div id="plan-menu-overlay" class="plan-overlay hidden" onclick="App.closePlanMenu(event)">
+        <div class="plan-menu" onclick="event.stopPropagation()">
+            <h3>Ajustes</h3>
+            <button class="btn" onclick="App.changeDifficultyOnly()">⚙️ Cambiar Dificultad</button>
+            <button class="btn btn-outline" style="width:100%; border-radius:50px; margin-top:10px;" onclick="App.changePlanFull()">🔄 Cambiar Disciplina</button>
+            <button class="btn btn-danger" onclick="App.toggleOverlay('plan-menu-overlay')">Cancelar</button>
+        </div>
+    </div>
+
+    <div id="profile-menu-overlay" class="plan-overlay hidden" onclick="App.closeProfileMenu(event)">
+        <div class="plan-menu" onclick="event.stopPropagation()">
+            <h3>Mi Perfil</h3>
+            <p style="color:#888; text-align:center; margin-bottom:20px;" id="profile-email-display"></p>
+            
+            <div style="background:#222; padding:15px; border-radius:10px; margin-bottom:20px; border-left:4px solid var(--gold);">
+                <p style="font-size:0.8rem; color:#aaa; margin-bottom:10px;">📦 Opciones de Respaldo Local</p>
+                <button class="btn btn-small" style="background:var(--gold); color:black; width:48%;" onclick="App.exportData()">Descargar Datos</button>
+                <button class="btn btn-small" style="background:#333; color:white; width:48%;" onclick="document.getElementById('import-file').click()">Cargar Datos</button>
+                <input type="file" id="import-file" class="hidden" accept=".json" onchange="App.importData(event)">
+            </div>
+
+            <button class="btn btn-danger" onclick="App.logout()">Cerrar Sesión</button>
+            <button class="btn btn-outline" style="margin-top:10px; width:100%; border-radius:50px;" onclick="App.toggleOverlay('profile-menu-overlay')">Cancelar</button>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        //  BASE DE DATOS TITÁNICA (V18 MANTENIDA INTÁCTA)
+        // ==========================================
+        const commonHomeBody = [
+            {n:"Sentadilla Goblet", r:"4x12", d:"<span class='instruction-step'>Sujeta la mancuerna/mochila pegada al pecho. Baja profundo.</span>", img:"https://i.pinimg.com/736x/27/2a/27/272a2753bf2eb7153eb933db1957ad68.jpg"},
+            {n:"Push-ups", r:"4xFallo", d:"<span class='instruction-step'>Flexiones estrictas. Pecho al suelo.</span>", img:"https://i.pinimg.com/736x/47/72/90/477290deb87fcba55a99c10c41186240.jpg"},
+            {n:"Zancadas", r:"3x12/lado", d:"<span class='instruction-step'>Paso largo, rodilla al suelo.</span>", img:"https://i.pinimg.com/1200x/63/ba/42/63ba428745dfba2ea6d556c01613bdff.jpg"},
+            {n:"Remo Mancuerna", r:"4x12", d:"<span class='instruction-step'>Apoya mano en banco. Tira a la cadera.</span>", img:"https://i.pinimg.com/1200x/0d/da/f8/0ddaf85392ea7cde718a17b419c90436.jpg"},
+            {n:"Press Militar Pie", r:"4x12", d:"<span class='instruction-step'>Mancuernas a los hombros. Empuja arriba.</span>", img:"https://i.pinimg.com/1200x/db/89/29/db89291a725fd933ecbef66c6201a75e.jpg"}
+        ];
+        
+        const commonHomeUpper = [
+            {n:"Press Suelo", r:"4x12", d:"<span class='instruction-step'>Acuéstate con mancuernas. Empuja.</span>", img:"https://placehold.co/600x300/111/ccff00?text=Press+Suelo"},
+            {n:"Remo Banda/Manc", r:"4x15", d:"<span class='instruction-step'>Tira fuerte hacia atrás.</span>", img:"https://placehold.co/600x300/111/ccff00?text=Remo"},
+            {n:"Vuelos Laterales", r:"3x15", d:"<span class='instruction-step'>Eleva brazos a los lados.</span>", img:"https://placehold.co/600x300/111/ccff00?text=Vuelos"},
+            {n:"Press Sentado", r:"4x10", d:"<span class='instruction-step'>Hombros con mancuernas.</span>", img:"https://placehold.co/600x300/111/ccff00?text=Press+Sentado"}
+        ];
+
+        const commonHomeLower = [
+            {n:"Peso Muerto Rumano", r:"4x10", d:"<span class='instruction-step'>Piernas semi-rígidas. Baja recto.</span>", img:"https://placehold.co/600x300/111/ccff00?text=RDL"},
+            {n:"Step-ups", r:"3x12", d:"<span class='instruction-step'>Sube a una silla con una pierna.</span>", img:"https://placehold.co/600x300/111/ccff00?text=StepUps"},
+            {n:"Puente Glúteo", r:"4x15", d:"<span class='instruction-step'>Peso en pelvis. Eleva cadera.</span>", img:"https://placehold.co/600x300/111/ccff00?text=Puente"},
+            {n:"Sentadilla Búlgara", r:"3x10", d:"<span class='instruction-step'>Pie atrás en silla. Baja vertical.</span>", img:"https://placehold.co/600x300/111/ccff00?text=Bulgara"}
+        ];
+
+        const commonHomeArms = [
+            {n:"Curl Alterno", r:"3x12", d:"<span class='instruction-step'>Gira muñeca al subir.</span>", img:"https://placehold.co/600x300/111/ccff00?text=Curl"},
+            {n:"Extensión Copa", r:"3x12", d:"<span class='instruction-step'>Mancuerna tras nuca. Codos cerrados.</span>", img:"https://placehold.co/600x300/111/ccff00?text=Copa"},
+            {n:"Curl Martillo", r:"3x12", d:"<span class='instruction-step'>Agarre neutro.</span>", img:"https://placehold.co/600x300/111/ccff00?text=Martillo"},
+            {n:"Fondos Silla", r:"3xFallo", d:"<span class='instruction-step'>Baja cadera cerca de la silla.</span>", img:"https://placehold.co/600x300/111/ccff00?text=Dips"}
+        ];
+
+        const DB = {
+            home_gym: {
+                name: "Gym en Casa", icon: "🏠",
+                levels: {
+                    beginner: [
+                        { title: "Cuerpo Completo (N)", xp: 150, exercises: commonHomeBody },
+                        { title: "Tren Superior (N)", xp: 150, exercises: commonHomeUpper },
+                        { title: "Tren Inferior (N)", xp: 150, exercises: commonHomeLower },
+                        { title: "Brazos (N)", xp: 120, exercises: commonHomeArms }
+                    ],
+                    intermediate: [
+                        { title: "Cuerpo Completo (I)", xp: 250, exercises: commonHomeBody }, 
+                        { title: "Tren Superior (I)", xp: 250, exercises: commonHomeUpper },
+                        { title: "Tren Inferior (I)", xp: 250, exercises: commonHomeLower },
+                        { title: "Brazos (I)", xp: 200, exercises: commonHomeArms }
+                    ],
+                    expert: [
+                        { title: "Cuerpo Completo (E)", xp: 400, exercises: commonHomeBody },
+                        { title: "Tren Superior (E)", xp: 400, exercises: commonHomeUpper },
+                        { title: "Tren Inferior (E)", xp: 400, exercises: commonHomeLower },
+                        { title: "Brazos (E)", xp: 300, exercises: commonHomeArms },
+                        { title: "Gojo Satoru (Upper)", xp: 500, exercises: [
+                            {n:"Flexiones Explo", r:"3x12", d:"Despega manos.", img:"https://placehold.co/600/111/ccff00?text=ExploPush"}, 
+                            {n:"Pullover", r:"3x10", d:"Mochila.", img:"https://placehold.co/600/111/ccff00?text=Pull"},
+                            {n:"Diamante", r:"3x10", d:"Manos juntas.", img:"https://placehold.co/600/111/ccff00?text=Diamond"}
+                        ]}
+                    ]
+                },
+                meals: [ 
+                    { t: "Desayuno", name: "Avena Nocturna Pro", diff: "Novato", img: "https://placehold.co/400x200/222/fff?text=Avena", recipe: "1. Mezcla 1/2 taza avena, 1 scoop proteína, 1 cda crema maní, 1 taza leche.<br>2. Añade 1/2 plátano.<br>3. Deja en refri toda la noche." },
+                    { t: "Cena", name: "Fajitas de Res", diff: "Intermedio", img: "https://placehold.co/400x200/222/fff?text=Fajitas", recipe: "1. Corta 150g bistec y pimientos en tiras.<br>2. Saltea fuego alto con cebolla.<br>3. Acompaña con 2 tortillas maíz." }
+                ]
+            },
+            gym: {
+                name: "Gym Comercial", icon: "🏋️",
+                levels: {
+                    beginner: [
+                        { title: "Yuji Itadori Gym 1", xp: 200, exercises: [{n:"Press Banca", r:"3x8", d:"Barra pecho.", img:"https://placehold.co/600/111/00f0ff?text=Banca"}, {n:"Jalón Pecho", r:"3x10", d:"Dorsal.", img:"https://placehold.co/600/111/00f0ff?text=Jalon"}, {n:"Estocadas", r:"3x10", d:"Pierna.", img:"https://placehold.co/600/111/00f0ff?text=Estocadas"}] },
+                        { title: "Cuerpo Completo", xp: 200, exercises: [
+                            {n:"Sentadilla Barra", r:"3x10", d:"Barra en trapecios.", img:"https://placehold.co/600x300/111/00f0ff?text=Squat"},
+                            {n:"Press Banca", r:"3x10", d:"Barra al pecho.", img:"https://placehold.co/600x300/111/00f0ff?text=Banca"},
+                            {n:"Jalón Pecho", r:"3x12", d:"Espalda recta.", img:"https://placehold.co/600x300/111/00f0ff?text=Jalon"}
+                        ]}
+                    ],
+                    intermediate: [
+                        { title: "Cuerpo Completo (Pro)", xp: 350, exercises: [
+                            {n:"Sentadilla Barra", r:"4x8", d:"Pesado.", img:"https://placehold.co/600x300/111/00f0ff?text=Squat"},
+                            {n:"Peso Muerto", r:"3x5", d:"Técnica perfecta.", img:"https://placehold.co/600x300/111/00f0ff?text=Deadlift"},
+                            {n:"Press Militar", r:"4x8", d:"Barra de pie.", img:"https://placehold.co/600x300/111/00f0ff?text=Militar"}
+                        ]},
+                        { title: "Tren Superior", xp: 350, exercises: [
+                            {n:"Press Inclinado Mancuerna", r:"4x10", d:"Controlado.", img:"https://placehold.co/600x300/111/00f0ff?text=Inclinado"},
+                            {n:"Remo Barra", r:"4x10", d:"Tronco inclinado.", img:"https://placehold.co/600x300/111/00f0ff?text=Remo"},
+                            {n:"Facepulls", r:"4x15", d:"Hombro posterior.", img:"https://placehold.co/600x300/111/00f0ff?text=Facepull"}
+                        ]},
+                        { title: "Tren Inferior", xp: 400, exercises: [
+                            {n:"Prensa Piernas", r:"4x12", d:"No bloquees rodillas.", img:"https://placehold.co/600x300/111/00f0ff?text=Prensa"},
+                            {n:"Extensión Cuádriceps", r:"3x15", d:"Ardor.", img:"https://placehold.co/600x300/111/00f0ff?text=Extension"},
+                            {n:"Curl Femoral", r:"4x12", d:"Isquios.", img:"https://placehold.co/600x300/111/00f0ff?text=Femoral"}
+                        ]}
+                    ],
+                    expert: [
+                        { title: "Pierna Masiva", xp: 500, exercises: [
+                            {n:"Sentadilla Libre", r:"5x5", d:"Fuerza máxima.", img:"https://placehold.co/600x300/111/00f0ff?text=Squat"},
+                            {n:"Prensa DropSet", r:"3x15+15", d:"Al fallo.", img:"https://placehold.co/600x300/111/00f0ff?text=Prensa"}
+                        ]}
+                    ]
+                },
+                meals: [ 
+                    { t: "Comida", name: "Bowl Pollo Teriyaki", diff: "Novato", img: "https://placehold.co/400x200/222/fff?text=Bowl+Pollo", recipe: "1. Asar 200g pechuga cubos con salsa teriyaki.<br>2. Añadir 1 taza brócoli vapor.<br>3. Servir con arroz blanco." }
+                ]
+            },
+            calistenia: {
+                name: "Calistenia", icon: "🤸",
+                levels: {
+                    beginner: [
+                        { title: "JHK Principiante A", xp: 200, exercises: [
+                            {n:"Dominadas A", r:"4x6", d:"Asistidas.", img:"https://placehold.co/600/111/ff0055?text=PullAsist"},
+                            {n:"Flexiones", r:"4x14", d:"Normal.", img:"https://placehold.co/600/111/ff0055?text=Pushup"},
+                            {n:"Chin-ups", r:"4x6", d:"Supinas.", img:"https://placehold.co/600/111/ff0055?text=Chin"},
+                            {n:"Pike", r:"4x14", d:"Hombro.", img:"https://placehold.co/600/111/ff0055?text=Pike"}
+                        ]},
+                        { title: "Yuji Calistenia A", xp: 200, exercises: [{n:"Flexiones", r:"3x10", d:"Básicas.", img:"https://placehold.co/600/111/ff0055?text=Pushup"}, {n:"Estocadas", r:"3x10", d:"Piernas.", img:"https://placehold.co/600/111/ff0055?text=Lunge"}, {n:"Dominadas", r:"3x8", d:"Espalda.", img:"https://placehold.co/600/111/ff0055?text=Pullup"}] }
+                    ],
+                    intermediate: [
+                        { title: "JHK Tirón", xp: 350, exercises: [{n:"Dominadas", r:"3x10", d:"Pronas.", img:"https://placehold.co/600/111/ff0055?text=Pull"}, {n:"Neutras", r:"3x10", d:"Martillo.", img:"https://placehold.co/600/111/ff0055?text=Neutral"}, {n:"Front Pull", r:"4x6", d:"Tuck.", img:"https://placehold.co/600/111/ff0055?text=FL"}] },
+                        { title: "JHK Empuje", xp: 350, exercises: [{n:"Fondos", r:"5x10", d:"Paralelas.", img:"https://placehold.co/600/111/ff0055?text=Dips"}, {n:"Declinada", r:"3x12", d:"Pies alto.", img:"https://placehold.co/600/111/ff0055?text=Decl"}, {n:"Cerrada", r:"3x12", d:"Triceps.", img:"https://placehold.co/600/111/ff0055?text=Close"}] }
+                    ],
+                    expert: [
+                        { title: "JHK Avanzado A", xp: 500, exercises: [{n:"Dominada 1M", r:"5x2", d:"Una mano.", img:"https://placehold.co/600/111/ff0055?text=OAP"}, {n:"Flexión Anillas", r:"5x20", d:"Estable.", img:"https://placehold.co/600/111/ff0055?text=Rings"}] },
+                        { title: "JHK Avanzado B", xp: 500, exercises: [{n:"Dips Anillas", r:"5x20", d:"Profundo.", img:"https://placehold.co/600/111/ff0055?text=RingDips"}, {n:"Front Pull", r:"4x5", d:"Tuck.", img:"https://placehold.co/600/111/ff0055?text=FLPull"}] }
+                    ]
+                },
+                meals: [
+                    { t: "Comida", name: "Tacos Lechuga Atún", diff: "Novato", img: "https://placehold.co/400x200/222/fff?text=Tacos+Atun", recipe: "1. Mezcla atún, pepino, sriracha.<br>2. Rellena hojas de lechuga orejona." }
+                ]
+            },
+            yoga: {
+                name: "Yoga", icon: "🧘",
+                levels: {
+                    beginner: [ { title: "Relax", xp: 100, exercises: [{n:"Gato-Vaca", r:"2min", d:"Movilidad.", img:"https://placehold.co/600/111/ffaa00?text=CatCow"}]} ],
+                    intermediate: [ { title: "Vinyasa", xp: 200, exercises: [{n:"Guerreros", r:"Flow", d:"Fuerza.", img:"https://placehold.co/600/111/ffaa00?text=Warrior"}]} ],
+                    expert: [ { title: "Power", xp: 400, exercises: [{n:"Bakasana", r:"Hold", d:"Manos.", img:"https://placehold.co/600/111/ffaa00?text=Crow"}]} ]
+                },
+                meals: [{ t: "Cena", name: "Tofu", d:"Proteína veg.", img:"https://placehold.co/400/222/fff?text=Tofu"}]
+            }
+        };
+
+        // ==========================================
+        //  APP LOGIC Y PREPARACIÓN FIREBASE
+        // ==========================================
+
+        const App = {
+            key: 'rankfit_v20_mobile', 
+            user: null,
+            usersDB: [],
+            activeRoutine: null,
+
+            init: function() {
+                const data = localStorage.getItem(this.key);
+                if (data) this.usersDB = JSON.parse(data);
+            },
+
+            // --- SISTEMA DE LOGIN ---
+            login: function() {
+                const email = document.getElementById('inp-email').value.trim();
+                const pass = document.getElementById('inp-pass').value.trim();
+                const errorMsg = document.getElementById('error-msg');
+
+                if (!email || !pass) {
+                    this.showToast("¡Rellena ambos campos!", "error");
+                    return;
+                }
+
+                this.showLoader(true); 
+                
+                setTimeout(() => { 
+                    let user = this.usersDB.find(u => u.email === email);
+
+                    if (user) {
+                        if (user.password === pass) {
+                            this.user = user;
+                            this.showToast(`¡Bienvenido de vuelta, ${this.user.name}!`, "info");
+                            this.enterApp();
+                        } else {
+                            this.showToast("Contraseña incorrecta.", "error");
+                        }
+                    } else {
+                        if(confirm("Cuenta no encontrada. ¿Crear nueva?")) {
+                            user = { email: email, password: pass, name: email.split('@')[0], xp: 0, level: 1, plan: null, difficulty: null, lastDate: null, streak: 0 };
+                            this.usersDB.push(user);
+                            this.user = user;
+                            this.save();
+                            this.showToast("¡Cuenta creada con éxito!", "info");
+                            this.enterApp();
+                        }
+                    }
+                    this.showLoader(false);
+                }, 800); 
+            },
+
+            enterApp: function() {
+                this.changeView('v-login', this.user.plan ? 'v-app' : 'v-plans');
+                if (!this.user.plan) this.renderPlans();
+                else if (!this.user.difficulty) { this.user.plan = null; this.changeView('v-app', 'v-plans'); this.renderPlans(); } 
+                else this.loadDashboard();
+            },
+
+            renderPlans: function() {
+                const c = document.getElementById('plans-container');
+                c.innerHTML = '';
+                Object.keys(DB).forEach(k => {
+                    const p = DB[k];
+                    c.innerHTML += `<div class="card card-plan" onclick="App.setPlan('${k}')"><div style="font-size:2rem; width:50px; text-align:center;">${p.icon}</div><div><h3 style="color:var(--neon)">${p.name}</h3><small style="color:#888">Seleccionar</small></div></div>`;
+                });
+            },
+
+            setPlan: function(pid) { this.user.plan = pid; this.save(); this.changeView('v-plans', 'v-levels'); },
+            setLevel: function(lvl) { this.user.difficulty = lvl; this.save(); this.changeView('v-levels', 'v-app'); this.loadDashboard(); },
+            
+            openPlanMenu: function() { this.toggleOverlay('plan-menu-overlay'); },
+            closePlanMenu: function(e) { if(e.target.id === 'plan-menu-overlay') this.toggleOverlay('plan-menu-overlay'); },
+            toggleOverlay: function(id) { document.getElementById(id).classList.toggle('hidden'); },
+            changeDifficultyOnly: function() { this.user.difficulty = null; this.save(); this.toggleOverlay('plan-menu-overlay'); this.changeView('v-app', 'v-levels'); },
+            changePlanFull: function() { this.user.plan = null; this.user.difficulty = null; this.activeRoutine = null; this.save(); this.toggleOverlay('plan-menu-overlay'); this.changeView('v-app', 'v-plans'); this.renderPlans(); },
+
+            // --- PERFIL, BACKUP Y LOGOUT ---
+            openProfileMenu: function() {
+                document.getElementById('profile-email-display').innerText = this.user.email;
+                this.toggleOverlay('profile-menu-overlay');
+            },
+            closeProfileMenu: function(e) {
+                if(e.target.id === 'profile-menu-overlay') this.toggleOverlay('profile-menu-overlay');
+            },
+            logout: function() {
+                this.user = null;
+                location.reload(); 
+            },
+
+            exportData: function() {
+                const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(this.usersDB));
+                const downloadAnchorNode = document.createElement('a');
+                downloadAnchorNode.setAttribute("href", dataStr);
+                downloadAnchorNode.setAttribute("download", "rankfit_backup.json");
+                document.body.appendChild(downloadAnchorNode); 
+                downloadAnchorNode.click();
+                downloadAnchorNode.remove();
+                this.showToast("Datos descargados correctamente", "info");
+            },
+
+            importData: function(event) {
+                const file = event.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    try {
+                        const importedData = JSON.parse(e.target.result);
+                        if (Array.isArray(importedData)) {
+                            this.usersDB = importedData;
+                            this.save();
+                            this.showToast("Datos cargados. Inicia sesión de nuevo.", "info");
+                            setTimeout(() => this.logout(), 2000);
+                        }
+                    } catch (err) {
+                        this.showToast("Error al leer el archivo JSON", "error");
+                    }
+                };
+                reader.readAsText(file);
+            },
+
+            loadDashboard: function() {
+                if(!this.user.plan || !this.user.difficulty || !DB[this.user.plan]) { this.changePlanFull(); return; }
+                document.getElementById('ui-name').innerText = this.user.name;
+                document.getElementById('ui-avatar').innerText = this.user.name[0].toUpperCase();
+                document.getElementById('ui-level-badge').innerText = this.user.difficulty.toUpperCase();
+                document.getElementById('current-plan-name').innerText = DB[this.user.plan].name;
+                
+                document.getElementById('ui-streak').innerText = `🔥 ${this.user.streak || 0}`;
+
+                this.updateStats();
+                if (!this.activeRoutine) this.renderRoutineSelector(); else this.renderActiveRoutine();
+                this.renderDiet(); this.renderRank();
+            },
+
+            renderRoutineSelector: function() {
+                const container = document.getElementById('workout-content');
+                const today = new Date().toDateString();
+                if (this.user.lastDate === today) {
+                    container.innerHTML = `<div class="card" style="text-align:center; border-color:var(--neon);"><h2 style="color:var(--neon);">¡Entrenamiento Finalizado!</h2><p style="color:#aaa;">Vuelve mañana para continuar tu racha.</p></div>`;
+                    return;
+                }
+                let routinesList = DB[this.user.plan].levels[this.user.difficulty];
+                if (!routinesList) routinesList = DB[this.user.plan].levels['intermediate']; 
+                
+                let html = `<h3 style="margin-bottom:15px; color:white;">Elige tu Batalla de Hoy</h3><div class="routine-grid">`;
+                routinesList.forEach((r, index) => {
+                    html += `<div class="routine-card" onclick="App.selectRoutine(${index})"><div class="r-info"><h4>${r.title}</h4><span>${r.exercises.length} Ejercicios</span></div><div class="r-xp">+${r.xp} XP</div></div>`;
+                });
+                html += `</div>`;
+                container.innerHTML = html;
+            },
+
+            selectRoutine: function(index) {
+                let routinesList = DB[this.user.plan].levels[this.user.difficulty];
+                if (!routinesList) routinesList = DB[this.user.plan].levels['intermediate'];
+                this.activeRoutine = routinesList[index];
+                this.renderActiveRoutine();
+            },
+
+            clearRoutineSelection: function() { this.activeRoutine = null; this.renderRoutineSelector(); },
+
+            renderActiveRoutine: function() {
+                const container = document.getElementById('workout-content');
+                const r = this.activeRoutine;
+                container.innerHTML = `<div class="btn-back" onclick="App.clearRoutineSelection()">← Volver a Rutinas</div><div class="routine-header"><div class="routine-title" style="font-size:1.4rem;">${r.title}</div><div style="color:#888;">Complétala para ganar <span style="color:var(--neon)">${r.xp} XP</span></div></div><div id="ex-list"></div><button class="btn" style="margin-top:20px;" onclick="App.finishRoutine(${r.xp})">TERMINAR RUTINA</button>`;
+                const list = document.getElementById('ex-list');
+                r.exercises.forEach((ex, i) => {
+                    list.innerHTML += `<div class="ex-item">
+                        <div class="ex-img-container" onclick="App.openImage('${ex.img}')">
+                            <img src="${ex.img}" class="ex-img">
+                            <div class="zoom-icon">🔍</div>
+                        </div>
+                        <div class="ex-content"><div class="ex-header"><div><div class="ex-name">${ex.n}</div><div class="ex-reps">${ex.r}</div></div><div><button class="btn-info" onclick="App.toggleBox('desc-${i}')">?</button><input type="checkbox" style="width:25px; height:25px; margin-left:10px;" onclick="App.checkEx(this)"></div></div><div id="desc-${i}" class="toggle-box">${ex.d}</div></div></div>`;
+                });
+            },
+
+            renderDiet: function() {
+                const c = document.getElementById('list-diet'); c.innerHTML = '';
+                (DB[this.user.plan].meals || []).forEach((m, i) => {
+                    let diffClass = m.diff === 'Novato' ? 'diff-Novato' : m.diff === 'Intermedio' ? 'diff-Intermedio' : 'diff-Experto';
+                    c.innerHTML += `
+                    <div class="card">
+                        <img src="${m.img}" class="card-img">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+                            <span style="color:var(--cyan); font-weight:bold; font-size:0.8rem;">${m.t}</span>
+                            <span class="diff-badge ${diffClass}">${m.diff || 'General'}</span>
+                        </div>
+                        <div style="font-weight:bold; font-size:1.1rem; margin-bottom:5px;">${m.name}</div>
+                        ${m.recipe ? `<button class="btn btn-small" onclick="App.toggleBox('rec-${i}')">👨‍🍳 Ver Receta</button><div id="rec-${i}" class="toggle-box" style="background:#222; border:1px dashed #555;">${m.recipe}</div>` : ''}
+                    </div>`;
+                });
+            },
+
+            openImage: function(src) {
+                document.getElementById('viewer-img').src = src;
+                document.getElementById('image-viewer-modal').classList.add('active');
+            },
+            closeImage: function() {
+                document.getElementById('image-viewer-modal').classList.remove('active');
+            },
+
+            toggleBox: function(id) { document.getElementById(id).classList.toggle('show'); },
+            checkEx: function(chk) { chk.closest('.ex-item').classList.toggle('completed', chk.checked); },
+
+            finishRoutine: function(xp) {
+                if(document.querySelectorAll('input[type="checkbox"]:not(:checked)').length > 0) { 
+                    if(!confirm("Faltan ejercicios. ¿Terminar de todos modos?")) return; 
+                }
+
+                const today = new Date();
+                const todayStr = today.toDateString();
+                
+                let yesterday = new Date();
+                yesterday.setDate(yesterday.getDate() - 1);
+                const yesterdayStr = yesterday.toDateString();
+
+                if (this.user.lastDate === yesterdayStr) {
+                    this.user.streak = (this.user.streak || 0) + 1;
+                } else if (this.user.lastDate !== todayStr) {
+                    this.user.streak = 1;
+                }
+
+                this.user.xp += xp;
+                this.user.lastDate = todayStr;
+                this.user.level = Math.floor(Math.sqrt(this.user.xp / 100)) + 1;
+                this.activeRoutine = null; 
+                
+                this.save();
+                this.updateStats();
+                document.getElementById('ui-streak').innerText = `🔥 ${this.user.streak}`;
+                
+                // MEJORA MÓVIL: Haptic Feedback al terminar rutina
+                if (navigator.vibrate) navigator.vibrate([50, 50, 50]);
+
+                const pop = document.createElement('div'); pop.className = 'popup'; pop.innerText = `+${xp} XP`; document.body.appendChild(pop); 
+                setTimeout(() => { pop.remove(); this.renderRoutineSelector(); }, 2000);
+            },
+
+            renderRank: function() {
+                const c = document.getElementById('list-rank'); c.innerHTML = '';
+                [...this.usersDB].sort((a,b) => b.xp - a.xp).forEach((u, i) => {
+                    c.innerHTML += `<div class="card" style="display:flex; justify-content:space-between; ${u.email===this.user.email?'border-color:var(--neon)':''}"><div><span style="font-weight:900; margin-right:10px;">#${i+1}</span> ${u.name} <span style="font-size:0.7rem; color:var(--pink);">🔥${u.streak||0}</span></div><div style="color:var(--neon); font-weight:bold;">${u.xp} XP</div></div>`;
+                });
+            },
+
+            updateStats: function() { document.getElementById('ui-level').innerText = this.user.level; document.getElementById('ui-xp').innerText = this.user.xp; },
+            nav: function(sec, btn) { ['workout', 'diet', 'rank'].forEach(s => document.getElementById('sec-'+s).classList.add('hidden')); document.getElementById('sec-'+sec).classList.remove('hidden'); document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active')); btn.classList.add('active'); },
+            changeView: function(f, t) { document.getElementById(f).classList.add('hidden'); document.getElementById(t).classList.remove('hidden'); },
+            
+            showToast: function(msg, type = 'info') {
+                const container = document.getElementById('toast-container');
+                const toast = document.createElement('div');
+                toast.className = `toast ${type}`;
+                toast.innerText = msg;
+                container.appendChild(toast);
+                setTimeout(() => { toast.remove(); }, 3000);
+            },
+
+            showLoader: function(show) {
+                const loader = document.getElementById('global-loader');
+                if (show) loader.classList.remove('hidden');
+                else loader.classList.add('hidden');
+            },
+
+            save: function() { localStorage.setItem(this.key, JSON.stringify(this.usersDB)); },
+            reset: function() { if(confirm("¿Borrar todo de esta máquina?")) { localStorage.removeItem(this.key); location.reload(); } }
+        };
+
+        // --- OPTIMIZACIONES MÓVILES JS (V20) ---
+        // Añadir vibración háptica a los botones para sensación de App Nativa
+        document.addEventListener('click', function(e) {
+            if (e.target.closest('.btn') || e.target.closest('.nav-item') || e.target.closest('.card-plan') || e.target.closest('.level-card') || e.target.closest('.routine-card') || e.target.closest('.btn-info') || e.target.closest('.btn-back')) {
+                if (navigator.vibrate) {
+                    navigator.vibrate(15); // Vibración corta y sutil
+                }
+            }
+        });
+
+        window.onload = () => App.init();
+    </script>
+</body>
+</html>
